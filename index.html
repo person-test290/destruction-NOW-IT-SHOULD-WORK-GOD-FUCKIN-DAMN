@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Destruction</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #111; color: white; text-align: center; }
+    .screen { display: none; padding: 20px; }
+    .visible { display: block; }
+    .map-button, .menu-button { margin: 10px; padding: 10px 20px; background: #444; border: none; color: white; cursor: pointer; }
+    #game-container { position: relative; height: 400px; background: #222; }
+    .block { position: absolute; width: 20px; height: 20px; background: red; }
+  </style>
+</head>
+<body>
+  <div id="main-menu" class="screen visible">
+    <h1>Simple Destruction</h1>
+    <button id="playBtn" class="menu-button">Play</button>
+    <button id="editorBtn" class="menu-button">Editor</button>
+  </div>  <div id="map-selection" class="screen">
+    <h2>Select a Map</h2>
+    <button class="map-button" data-map="house">House</button>
+    <button class="map-button" data-map="office">Office</button>
+    <button id="backBtn" class="menu-button">Back</button>
+  </div>  <div id="game-screen" class="screen">
+    <button id="backToMapBtn" class="menu-button">Back to Maps</button>
+    <div id="game-container"></div>
+  </div>  <script>
+    const mainMenu = document.getElementById('main-menu');
+    const mapSelection = document.getElementById('map-selection');
+    const gameScreen = document.getElementById('game-screen');
+    const gameContainer = document.getElementById('game-container');
+    const playBtn = document.getElementById('playBtn');
+    const editorBtn = document.getElementById('editorBtn');
+    const backBtn = document.getElementById('backBtn');
+    const backToMapBtn = document.getElementById('backToMapBtn');
+
+    function showScreen(screen) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+      screen.classList.add('visible');
+    }
+
+    playBtn.addEventListener('click', () => showScreen(mapSelection));
+    editorBtn.addEventListener('click', () => alert('Editor coming soon 😔✌️'));
+    backBtn.addEventListener('click', () => showScreen(mainMenu));
+    backToMapBtn.addEventListener('click', () => showScreen(mapSelection));
+
+    document.querySelectorAll('.map-button[data-map]').forEach(button => {
+      button.addEventListener('click', () => {
+        const mapName = button.dataset.map;
+        loadMap(mapName);
+      });
+    });
+
+    function loadMap(name) {
+      console.log('loading map:', name);
+      showScreen(gameScreen);
+      gameContainer.innerHTML = '';
+      for (let i = 0; i < 20; i++) {
+        const block = document.createElement('div');
+        block.classList.add('block');
+        block.style.left = (i * 22) + 'px';
+        block.style.top = '100px';
+        gameContainer.appendChild(block);
+        block.addEventListener('click', () => {
+          applyDestroyAnimation(block);
+          block.remove();
+        });
+      }
+    }
+
+    function applyDestroyAnimation(block) {
+      const rect = block.getBoundingClientRect();
+      const blockColor = block.style.backgroundColor || 'red';
+
+      const leftPiece = document.createElement('div');
+      Object.assign(leftPiece.style, {
+        position: 'absolute', width: '20px', height: '20px',
+        left: rect.left + 'px', top: rect.top + 'px',
+        backgroundColor: blockColor,
+        clipPath: 'polygon(0 0, 100% 0, 0 100%)',
+        transition: 'transform 1s ease-in, opacity 1s ease',
+        zIndex: 1000
+      });
+
+      const rightPiece = document.createElement('div');
+      Object.assign(rightPiece.style, {
+        position: 'absolute', width: '20px', height: '20px',
+        left: rect.left + 'px', top: rect.top + 'px',
+        backgroundColor: blockColor,
+        clipPath: 'polygon(100% 0, 100% 100%, 0 100%)',
+        transition: 'transform 1s ease-in, opacity 1s ease',
+        zIndex: 1000
+      });
+
+      document.body.appendChild(leftPiece);
+      document.body.appendChild(rightPiece);
+
+      setTimeout(() => {
+        leftPiece.style.transform = 'translate(-40px, 80px) rotate(-30deg)';
+        leftPiece.style.opacity = '0';
+        rightPiece.style.transform = 'translate(40px, 80px) rotate(30deg)';
+        rightPiece.style.opacity = '0';
+      }, 50);
+
+      setTimeout(() => {
+        leftPiece.remove();
+        rightPiece.remove();
+      }, 1100);
+    }
+  </script></body>
+</html>
